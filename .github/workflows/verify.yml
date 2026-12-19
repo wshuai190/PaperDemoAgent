@@ -20,16 +20,10 @@ jobs:
         with:
           persist-credentials: false
       - name: Build and install a fresh wheel
-        run: |
-          python3 -m venv "$RUNNER_TEMP/venv"
-          source "$RUNNER_TEMP/venv/bin/activate"
-          pip install build
-          python -m build --wheel
-          wheel=$(echo dist/*.whl)
-          pip install "${wheel}[dev]"
+        run: bash .github/prepare-wheel.sh
       - name: Run fixtures and build the UI from the installed package
         run: |
-          source "$RUNNER_TEMP/venv/bin/activate"
+          source "$CHECK_VENV/bin/activate"
           python -m pytest -q tests
           cd "$RUNNER_TEMP"
           paper-demo-agent --version
