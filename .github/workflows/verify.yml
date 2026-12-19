@@ -1,0 +1,36 @@
+name: Package checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: '47 20 * * 1'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      GRADIO_ANALYTICS_ENABLED: 'False'
+      MPLBACKEND: Agg
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Build and install a fresh wheel
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          source "$RUNNER_TEMP/venv/bin/activate"
+          pip install build
+          python -m build --wheel
+          wheel=$(echo dist/*.whl)
+          pip install "${wheel}[dev]"
+      - name: Run fixtures and build the UI from the installed package
+        run: |
+          source "$RUNNER_TEMP/venv/bin/activate"
+          python -m pytest -q tests
+          cd "$RUNNER_TEMP"
+          paper-demo-agent --version
+          python -c "from paper_demo_agent.ui.app import build_ui; assert build_ui().blocks"

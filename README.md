@@ -13,11 +13,17 @@
 
 ![Paper Demo Agent UI](docs/assets/ui-screenshot.svg)
 
-[Quick Start](#quick-start) | [What's New in v0.4.0](#whats-new-in-v040) | [Forms](#forms-and-subtypes) | [Providers](#supported-providers) | [CLI](#cli-reference) | [UI](#web-ui) | [Python API](#python-api)
+[Quick Start](#quick-start) | [What's New](#whats-new-in-v041) | [Forms](#forms-and-subtypes) | [Providers](#supported-providers) | [CLI](#cli-reference) | [UI](#web-ui) | [Python API](#python-api)
 
 </div>
 
 ---
+
+## What's New in v0.4.1
+
+- The UI listens on localhost by default. If the port is busy, use `paper-demo-agent ui --port 8080`. The existing process keeps running.
+- Preview long files without loading all their contents. ZIP downloads skip symbolic links and are replaced atomically.
+- PDF tools now use the current PyMuPDF import name.
 
 ## What's New in v0.4.0
 
