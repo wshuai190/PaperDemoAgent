@@ -162,7 +162,7 @@ def demo(
 
 
 @cli.command()
-@click.option("--host", default="0.0.0.0", show_default=True, help="Host to bind to")
+@click.option("--host", default="127.0.0.1", show_default=True, help="Host to bind to")
 @click.option("--port", default=7860, show_default=True, help="Port to listen on")
 @click.option("--share", is_flag=True, help="Create a public Gradio share link")
 @click.option("--no-browser", is_flag=True, help="Don't auto-open browser")
@@ -188,6 +188,10 @@ def ui(host: str, port: int, share: bool, no_browser: bool, auth: Optional[str])
     try:
         from paper_demo_agent.ui.app import launch
         launch(host=host, port=port, share=share, open_browser=not no_browser, auth=auth_tuple)
+    except OSError as exc:
+        raise click.ClickException(
+            f"Cannot start UI at {host}:{port}. Check the address or choose another --port. {exc}"
+        ) from exc
     except ImportError:
         console.print("[red]Gradio not installed.[/red] Run: pip install gradio")
         sys.exit(1)

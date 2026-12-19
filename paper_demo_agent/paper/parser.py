@@ -45,7 +45,7 @@ def _extract_arxiv_id(source: str) -> str:
 def _parse_pdf_bytes(data: bytes) -> tuple[str, Dict[str, str]]:
     """Extract full text and sections from PDF bytes using PyMuPDF."""
     try:
-        import fitz  # PyMuPDF
+        import pymupdf as fitz  # PyMuPDF
     except ImportError:
         raise ImportError("PyMuPDF is required to parse PDFs: pip install pymupdf")
 
@@ -61,7 +61,7 @@ def _parse_pdf_bytes(data: bytes) -> tuple[str, Dict[str, str]]:
 def _parse_pdf_path(path: str) -> tuple[str, Dict[str, str]]:
     """Extract full text and sections from a local PDF file."""
     try:
-        import fitz
+        import pymupdf as fitz
     except ImportError:
         raise ImportError("PyMuPDF is required to parse PDFs: pip install pymupdf")
 

@@ -535,7 +535,7 @@ def tool_extract_pdf_page(
 ) -> str:
     """Render a PDF page (or cropped region) as SVG (vector) or PNG for use in slides."""
     try:
-        import fitz  # PyMuPDF
+        import pymupdf as fitz  # PyMuPDF
     except ImportError:
         return "Error: PyMuPDF not installed. Run: pip install pymupdf"
 
@@ -625,7 +625,7 @@ def tool_extract_figure(
 ) -> str:
     """Extract a specific figure region from a PDF page using fractional coords."""
     try:
-        import fitz  # PyMuPDF
+        import pymupdf as fitz  # PyMuPDF
     except ImportError:
         return "Error: PyMuPDF not installed. Run: pip install pymupdf"
 
@@ -665,7 +665,7 @@ def tool_extract_tables(output_dir: str, pdf_path: str, page: int) -> str:
     Returns JSON: [{headers: [...], rows: [[...], ...]}, ...]
     """
     try:
-        import fitz  # PyMuPDF
+        import pymupdf as fitz  # PyMuPDF
     except ImportError:
         return "Error: PyMuPDF not installed. Run: pip install pymupdf"
 
@@ -742,7 +742,7 @@ def tool_extract_tables(output_dir: str, pdf_path: str, page: int) -> str:
 def tool_list_pdf_pages(output_dir: str, pdf_path: str = "paper.pdf") -> str:
     """Return page count and a brief text snippet per page so the model knows where to look."""
     try:
-        import fitz  # PyMuPDF
+        import pymupdf as fitz  # PyMuPDF
     except ImportError:
         return "Error: PyMuPDF not installed. Run: pip install pymupdf"
 

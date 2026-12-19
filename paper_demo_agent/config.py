@@ -83,9 +83,14 @@ def _find_project_root() -> Path:
     return cwd  # fallback to cwd
 
 
+def demo_root() -> Path:
+    """Directory shared by generation and the local UI."""
+    return _find_project_root() / "demos"
+
+
 def get_output_dir(name: str = "demo") -> Path:
     """Return a fresh output directory for a generated demo."""
-    base = _find_project_root() / "demos"
+    base = demo_root()
     base.mkdir(exist_ok=True)
     # Sanitize name
     safe = "".join(c if c.isalnum() or c in "-_" else "_" for c in name)[:40] or "demo"

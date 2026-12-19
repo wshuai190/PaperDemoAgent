@@ -456,7 +456,7 @@ def _correction_message(form: str, error: str) -> str:
 _PDF_SURVEY_SCRIPT = """
 import re, sys, json
 try:
-    import fitz
+    import pymupdf as fitz
 except ImportError:
     print("PyMuPDF not available -- skipping survey")
     sys.exit(0)
@@ -707,7 +707,7 @@ def _heuristic_extract(
     on_emit: Callable,
 ) -> list:
     """Fallback: extract figures using text-block and drawing heuristics."""
-    import fitz
+    import pymupdf as fitz
 
     extracted: list[tuple] = []
 
@@ -760,7 +760,7 @@ def _pre_extract_figures(
         return ""
 
     try:
-        import fitz  # PyMuPDF
+        import pymupdf as fitz  # PyMuPDF
     except ImportError:
         on_emit("  ↳ PyMuPDF not available — skipping figure pre-extraction\n")
         return ""

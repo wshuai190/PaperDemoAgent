@@ -84,9 +84,9 @@ class TestListPdfPages:
 
     def test_missing_pymupdf_handled(self, tmp_path):
         (tmp_path / "paper.pdf").write_bytes(b"%PDF")
-        with patch.dict("sys.modules", {"fitz": None}):
+        with patch.dict("sys.modules", {"pymupdf": None}):
             result = tool_list_pdf_pages(str(tmp_path), "paper.pdf")
-        # Either error about missing fitz or about import — not a crash
+        # Either error about missing pymupdf or about import — not a crash
         assert isinstance(result, str)
 
     def test_dispatch_tool_list_pdf_pages(self, tmp_path):

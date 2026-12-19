@@ -5,7 +5,8 @@ from __future__ import annotations
 import os
 import time
 import threading
-import zipfile
+from .files import _read_file_preview, _file_preview_choices, _make_zip
+from paper_demo_agent.config import demo_root
 from pathlib import Path
 from typing import Iterator, Optional, Tuple
 
@@ -1375,44 +1376,6 @@ def _files_html(output_dir: str) -> str:
     return f'<div id="pda-files-panel">{header}{"".join(items)}</div>'
 
 
-def _file_preview_choices(output_dir: str) -> list[str]:
-    if not output_dir or not Path(output_dir).exists():
-        return []
-    files = sorted(f for f in Path(output_dir).rglob("*") if f.is_file())
-    return [str(f.relative_to(output_dir)) for f in files[:30]]
-
-
-def _read_file_preview(output_dir: str, filename: str) -> str:
-    if not output_dir or not filename:
-        return ""
-    try:
-        content = (Path(output_dir) / filename).read_text(encoding="utf-8", errors="replace")
-        ext = Path(filename).suffix.lower().lstrip(".")
-        lang_map = {"py": "python", "js": "javascript", "html": "html",
-                    "css": "css", "md": "markdown", "json": "json", "txt": "text",
-                    "tex": "latex", "sh": "bash"}
-        lang = lang_map.get(ext, "text")
-        # Cap at 300 lines for readability
-        lines = content.splitlines()
-        truncated = len(lines) > 300
-        shown = "\n".join(lines[:300])
-        note = f"\n\n… truncated ({len(lines)} lines total)" if truncated else ""
-        return f"```{lang}\n{shown}{note}\n```"
-    except Exception as e:
-        return f"Could not read file: {e}"
-
-
-def _make_zip(output_dir: str) -> Optional[str]:
-    if not output_dir or not Path(output_dir).exists():
-        return None
-    zip_path = str(Path(output_dir).parent / (Path(output_dir).name + ".zip"))
-    with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as zf:
-        for f in Path(output_dir).rglob("*"):
-            if f.is_file():
-                zf.write(f, f.relative_to(output_dir))
-    return zip_path
-
-
 # ─────────────────────────────────────────────────────────────────────────────
 # Generation
 # ─────────────────────────────────────────────────────────────────────────────
@@ -2318,44 +2281,16 @@ paper-demo-agent providers
 # Public launch entry point
 # ─────────────────────────────────────────────────────────────────────────────
 
-def _kill_port(port: int) -> None:
-    """Kill any process currently holding the given TCP port (macOS / Linux)."""
-    import signal
-    import subprocess
-    try:
-        result = subprocess.run(
-            ["lsof", "-ti", f"tcp:{port}"],
-            capture_output=True, text=True, timeout=5,
-        )
-        pids = [int(p) for p in result.stdout.split() if p.strip().isdigit()]
-        for pid in pids:
-            try:
-                import os
-                os.kill(pid, signal.SIGTERM)
-            except ProcessLookupError:
-                pass
-        if pids:
-            import time as _time
-            _time.sleep(1.0)   # give the process a moment to release the port
-    except (FileNotFoundError, subprocess.TimeoutExpired):
-        pass   # lsof not available — skip silently
-
-
 def launch(
-    host: str = "0.0.0.0",
+    host: str = "127.0.0.1",
     port: int = 7860,
     share: bool = False,
     open_browser: bool = True,
     auth: Optional[Tuple[str, str]] = None,
 ) -> None:
-    _kill_port(port)
     demo = build_ui()
 
-    # Allow Gradio to serve generated demo files (ZIPs, etc.) from these dirs
-    allowed = [
-        str(Path.cwd()),
-        str(Path.cwd() / "demos"),
-    ]
+    allowed = [str(demo_root().resolve())]
 
     demo.launch(
         server_name=host,

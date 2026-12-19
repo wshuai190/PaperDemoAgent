@@ -1204,7 +1204,7 @@ Step 4 ── REQUIREMENTS + DONE
                      Optional: format ("svg" default | "png"), dpi (PNG only, default 300),
                                crop ({{x0,y0,x1,y1}} as 0.0–1.0 fractions), filename
                      PREFER format="svg" for HTML/website/presentation — vector quality, scales infinitely
-                     Use format="png" only for python-pptx (add_picture) or LaTeX (\includegraphics)
+                     Use format="png" only for python-pptx (add_picture) or LaTeX (\\includegraphics)
                      Examples:  extract_pdf_page(page=5)                              → SVG vector of page 5
                                 extract_pdf_page(page=5, format="png")                → 300dpi PNG of page 5
                                 extract_pdf_page(page=7, crop={{x0:0,y0:0.5,x1:1,y1:1}})  → cropped SVG

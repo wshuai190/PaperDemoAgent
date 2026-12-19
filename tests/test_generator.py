@@ -77,7 +77,11 @@ class TestTools:
         assert "test error" in result or "STDERR" in result
 
     def test_execute_python_timeout(self):
-        result = tool_execute_python("import time; time.sleep(100)")
+        import subprocess
+        with patch("paper_demo_agent.generation.tools.subprocess.run",
+                   side_effect=subprocess.TimeoutExpired("python", 60)) as run:
+            result = tool_execute_python("pass")
+            assert run.call_args.kwargs["timeout"] == 60
         assert "timed out" in result.lower()
 
     def test_dispatch_tool_write(self):
